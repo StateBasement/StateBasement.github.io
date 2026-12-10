@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>알람핏 · Dev_light</title>
+<meta name="description" content="알람핏: 운동해야 꺼지는 알람. 아침에 정한 운동을 마쳐야 알람이 꺼져요.">
+<style>
+  :root { --bg:#F4FAF6; --card:#FFFFFF; --accent:#15803D; --text:#10231A; --sub:#4B5F55; --line:#DCEBE1; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+         line-height:1.6; }
+  main { max-width:560px; margin:0 auto; padding:56px 20px 40px; }
+  .badge { display:inline-block; width:64px; height:64px; border-radius:18px; background:var(--accent);
+           color:#fff; font-size:34px; line-height:64px; text-align:center; font-weight:700; }
+  h1 { margin:20px 0 4px; font-size:28px; letter-spacing:-0.02em; }
+  .tag { margin:0 0 28px; color:var(--sub); font-size:17px; }
+  ul { list-style:none; padding:0; margin:0 0 28px; background:var(--card);
+       border:1px solid var(--line); border-radius:16px; }
+  li { padding:14px 18px; border-top:1px solid var(--line); }
+  li:first-child { border-top:0; }
+  li b { display:block; font-size:16px; }
+  li span { color:var(--sub); font-size:14px; }
+  .play { display:block; text-align:center; background:var(--accent); color:#fff; text-decoration:none;
+          font-weight:700; padding:15px; border-radius:14px; font-size:16px; }
+  .play:hover { filter:brightness(1.08); }
+  nav { margin-top:20px; display:flex; gap:18px; justify-content:center; flex-wrap:wrap; font-size:14px; }
+  nav a { color:var(--sub); }
+  footer { margin-top:40px; text-align:center; color:var(--sub); font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="badge" aria-hidden="true">⏰</div>
+  <h1>알람핏</h1>
+  <p class="tag">운동해야 꺼지는 알람</p>
+
+  <ul>
+    <li><b>운동 미션 알람</b><span>정한 운동을 마쳐야 알람이 꺼져요.</span></li>
+    <li><b>곧 울릴 알람 알림</b><span>울리기 전에 알림에서 알람을 보거나 이번만 취소할 수 있어요.</span></li>
+    <li><b>눈바디 기록 (선택)</b><span>사진과 체중·키·메모를 날짜별로 남기고, 잠금으로 보호해요.</span></li>
+  </ul>
+
+  <a class="play" href="https://play.google.com/store/apps/details?id=com.fitness_alarm.app">Google Play에서 받기</a>
+
+  <nav>
+    <a href="https://github.com/StateBasement/FitAlarm/blob/main/docs/privacy-policy.md">개인정보처리방침</a>
+    <a href="https://github.com/StateBasement/FitAlarm/blob/main/docs/terms-of-service.md">이용약관</a>
+  </nav>
+
+  <footer>© Dev_light</footer>
+</main>
+</body>
+</html>
