@@ -34,6 +34,7 @@ let landmarker = null, lastVideoT = -1, imgs = [];
 
 for (const el of document.querySelectorAll('.ver')) el.textContent = 'v' + VERSION;
 try { const h = parseFloat(localStorage.getItem('hfov')); if (h > 20 && h < 120) CFG.hfovDeg = h; } catch {}
+try { const hp = parseInt(localStorage.getItem('maxHp')); if (CFG.hpOptions.includes(hp)) CFG.maxHp = hp; } catch {}
 
 const weapon = () => WEAPONS[st.wi];
 const zoom = () => lerp(1, weapon().zoom, st.adsT);
@@ -258,6 +259,15 @@ $('picker').addEventListener('click', e => {
 // ---------- 설정 ----------
 $('setBtn').addEventListener('click', () => { $('settings').hidden = !$('settings').hidden; });
 $('debug').addEventListener('change', e => { st.debug = e.target.checked; });
+
+// 체력 선택: 바꾸면 새 라운드부터 적용
+$('hpSel').innerHTML = CFG.hpOptions.map(v => `<option value="${v}">${v}</option>`).join('');
+$('hpSel').value = String(CFG.maxHp);
+$('hpSel').addEventListener('change', e => {
+  CFG.maxHp = parseInt(e.target.value);
+  try { localStorage.setItem('maxHp', String(CFG.maxHp)); } catch {}
+  $('againBtn').click();
+});
 
 // 거리 보정: 화면에서 가장 크게 보이는 사람이 실제 X m 떨어져 있을 때 누름
 $('calBtn').addEventListener('click', () => {

@@ -36,6 +36,11 @@
   <section id="settings" hidden>
     <label><input type="checkbox" id="debug"> 판정 영역 표시</label>
     <div class="row">
+      <span>체력</span>
+      <select id="hpSel" aria-label="체력"></select>
+      <small>바꾸면 라운드가 리셋돼요</small>
+    </div>
+    <div class="row">
       <input id="calDist" type="number" inputmode="decimal" step="0.1" value="2" aria-label="실제 거리">
       <span>m 거리에 서 있을 때</span>
       <button id="calBtn">거리 보정</button>

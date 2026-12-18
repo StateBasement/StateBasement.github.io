@@ -90,13 +90,13 @@ export class Renderer {
     const top = z.head ? { x: z.head.c.x, y: z.head.c.y - z.head.r * 1.6 } : z.center;
     const p = S(top), w = 90;
     p.y = Math.max(78, p.y); // 상단 HUD에 가리지 않게
-    const frac = Math.max(0, t.hp) / 100;
+    const frac = Math.max(0, t.hp) / (t.maxHp || 100);
     c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(p.x - w / 2, p.y - 8, w, 10);
     c.fillStyle = frac > 0.5 ? '#3ddc84' : frac > 0.25 ? '#ffb020' : '#ff3b30';
     c.fillRect(p.x - w / 2 + 1, p.y - 7, (w - 2) * frac, 8);
     c.font = '600 13px system-ui, sans-serif'; c.textAlign = 'center';
     c.fillStyle = '#fff';
-    c.fillText(t.dead ? 'ELIMINATED' : `${t.dist ? t.dist.toFixed(1) : '?'} m`, p.x, p.y - 14);
+    c.fillText(t.dead ? 'ELIMINATED' : `${Math.max(0, Math.ceil(t.hp))} · ${t.dist ? t.dist.toFixed(1) : '?'} m`, p.x, p.y - 14);
   }
 
   // 탄착 자국: 2.5초 동안 남아서 탄착군이 얼마나 모였는지 보여줌

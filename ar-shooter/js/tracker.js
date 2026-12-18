@@ -27,7 +27,7 @@ export class Tracker {
         if (d < bd && d < tol) { bd = d; best = t; }
       }
       if (!best) {
-        best = { id: this.nextId++, hp: cfg.maxHp, dead: false, dist: null };
+        best = { id: this.nextId++, hp: cfg.maxHp, maxHp: cfg.maxHp, dead: false, dist: null };
         this.targets.push(best);
       }
       used.add(best);

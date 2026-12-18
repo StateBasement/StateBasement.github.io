@@ -1,5 +1,5 @@
 // ===== 튜닝 상수 (게임 밸런스는 여기와 weapons.js 만 고치면 됨) =====
-export const VERSION = '0.2.0';
+export const VERSION = '0.2.1';
 
 export const CFG = {
   // 카메라: 긴 변 기준 수평 화각(도). 폰마다 다르므로 '거리 보정'으로 갱신됨
@@ -12,8 +12,10 @@ export const CFG = {
   },
 
   // 부위별 기본 데미지 (근거리, 무기 배율 1.0 기준)
-  damage: { head: 100, torso: 34, arm: 15, leg: 20 },
-  maxHp: 100,
+  // 체력 200 기준: 몸통 12발, 머리 4발, 다리 19발, 팔 25발
+  damage: { head: 50, torso: 18, arm: 8, leg: 11 },
+  maxHp: 200,                       // 설정 화면에서 바꿀 수 있음
+  hpOptions: [100, 200, 300, 500],
 
   // 탄도 공통값 (무기별 v0, k 는 weapons.js)
   g: 9.81,         // 중력 가속도
