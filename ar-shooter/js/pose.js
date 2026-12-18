@@ -30,7 +30,18 @@ export async function createPose() {
 export function detect(lm, video, ts) {
   const res = lm.detectForVideo(video, ts);
   const vw = video.videoWidth, vh = video.videoHeight;
-  return (res.landmarks || []).map(pts =>
-    pts.map(p => ({ x: p.x * vw, y: p.y * vh, v: p.visibility ?? 1 }))
-  );
+  const persons = (res.landmarks || []).map(pts => {
+    // 기기/버전에 따라 visibility 가 전부 0으로 오는 경우가 있음
+    // -> 그럴 땐 '화면 안에 있으면 보임' 으로 대체
+    const maxVis = Math.max(...pts.map(p => p.visibility || 0));
+    const noVis = maxVis < 0.05;
+    return pts.map(p => ({
+      x: p.x * vw,
+      y: p.y * vh,
+      v: noVis ? (p.x > -0.02 && p.x < 1.02 && p.y > -0.02 && p.y < 1.02 ? 1 : 0) : p.visibility,
+    }));
+  });
+  // 진단용: 원본 신뢰도 최대값
+  persons.rawVis = (res.landmarks || []).map(pts => Math.max(...pts.map(p => p.visibility || 0)));
+  return persons;
 }

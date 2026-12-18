@@ -45,11 +45,30 @@ $('startBtn').addEventListener('click', async () => {
 function loop(now) {
   if (video.currentTime !== lastVideoT) {
     lastVideoT = video.currentTime;
-    const persons = detect(landmarker, video, now);
-    tracker.update(persons, fPx(), now);
+    try {
+      const persons = detect(landmarker, video, now);
+      tracker.update(persons, fPx(), now);
+      diag.frames++;
+      diag.people = persons.length;
+      diag.vis = persons.rawVis?.length ? Math.max(...persons.rawVis) : 0;
+      diag.targets = tracker.visible().length;
+    } catch (e) {
+      diag.err = e.message || String(e); // 한 번 실패해도 루프는 계속
+    }
   }
+  if (now - diag.t0 > 500) showDiag(now);
   renderer.draw(now, tracker.visible(), view(), debug);
   requestAnimationFrame(loop);
+}
+
+// ---------- 진단 표시 ----------
+const diag = { t0: 0, frames: 0, people: 0, vis: 0, targets: 0, err: '' };
+function showDiag(now) {
+  const fps = Math.round((diag.frames * 1000) / (now - diag.t0 || 1));
+  $('diag').textContent =
+    `인식 ${diag.people}명 · 타겟 ${diag.targets} · 신뢰도 ${diag.vis.toFixed(2)} · ${fps}fps` +
+    ` · 영상 ${video.videoWidth}x${video.videoHeight}` + (diag.err ? ` · 오류: ${diag.err}` : '');
+  diag.t0 = now; diag.frames = 0;
 }
 
 // ---------- 사격 ----------
