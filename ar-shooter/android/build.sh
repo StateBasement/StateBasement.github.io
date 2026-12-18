@@ -41,5 +41,5 @@ if [ ! -f "$KS" ]; then
   echo "새 서명키 생성: $KS"
 fi
 OUT=../ar-shooter-v$VERSION.apk
-apksigner sign --ks "$KS" --ks-pass pass:"$KS_PASS" --ks-key-alias arshooter --out "$OUT" build/aligned.apk
+apksigner sign --v4-signing-enabled false --ks "$KS" --ks-pass pass:"$KS_PASS" --ks-key-alias arshooter --out "$OUT" build/aligned.apk
 apksigner verify "$OUT" && echo "완료: $OUT"
