@@ -1,5 +1,5 @@
 // ===== 튜닝 상수 (게임 밸런스는 여기와 weapons.js 만 고치면 됨) =====
-export const VERSION = '0.2.1';
+export const VERSION = '0.2.2';
 
 export const CFG = {
   // 카메라: 긴 변 기준 수평 화각(도). 폰마다 다르므로 '거리 보정'으로 갱신됨

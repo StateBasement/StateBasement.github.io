@@ -22,7 +22,6 @@ const st = {
   ads: false,     // 조준 모드 여부
   adsT: 0,        // 조준 전환 진행도 0~1
   firing: false,  // 화면을 누르고 있는지
-  aim: null,      // 견착 시 손가락 위치(화면 좌표)
   bloom: 0,       // 연사로 누적된 퍼짐(mrad)
   lastFire: 0,
   lastT: 0,
@@ -41,7 +40,8 @@ const zoom = () => lerp(1, weapon().zoom, st.adsT);
 const fPx = () => focalPx(video.videoWidth, video.videoHeight, CFG.hfovDeg);
 const view = () => coverTransform(video.videoWidth, video.videoHeight, innerWidth, innerHeight, zoom());
 const spreadMrad = () => lerp(weapon().spreadHip, weapon().spreadAds, st.adsT) + st.bloom;
-const aimPoint = () => (st.adsT > 0.5 ? { x: innerWidth / 2, y: innerHeight / 2 } : st.aim);
+// 조준점은 견착/조준 모두 화면 중앙 고정. 겨냥은 폰을 움직여서 함
+const aimPoint = () => ({ x: innerWidth / 2, y: innerHeight / 2 });
 
 function vibrate(ms) {
   try {
@@ -120,7 +120,6 @@ function loop(now) {
     weapon: weapon(),
     img: imgs[st.wi],
     ads: st.adsT,
-    aim: st.aim,
     firing: st.firing,
     spreadPx: (spreadMrad() / 1000) * fPx() * v.s, // 각도 퍼짐 -> 화면 픽셀
   });
@@ -137,17 +136,15 @@ function showDiag(now) {
   diag.t0 = now; diag.frames = 0;
 }
 
-// ---------- 입력: 화면을 누르면 사격, 누르고 있으면 연사 ----------
+// ---------- 입력: 화면 어디를 눌러도 방아쇠 (누르고 있으면 연사) ----------
 const fxCanvas = $('fx');
 fxCanvas.addEventListener('pointerdown', e => {
   if (st.over || !landmarker) return;
   st.firing = true;
-  st.aim = { x: e.clientX, y: e.clientY };
   fxCanvas.setPointerCapture?.(e.pointerId);
   const now = performance.now();
   if (now - st.lastFire >= 60000 / weapon().rpm) fire(now);
 });
-fxCanvas.addEventListener('pointermove', e => { if (st.firing) st.aim = { x: e.clientX, y: e.clientY }; });
 for (const ev of ['pointerup', 'pointercancel']) fxCanvas.addEventListener(ev, () => { st.firing = false; });
 
 // 정규분포 난수 (Box-Muller)
@@ -163,7 +160,6 @@ function fire(now) {
   st.lastFire = now;
   const w = weapon(), v = view(), f = fPx();
   const aimScr = aimPoint();
-  if (!aimScr) return;
 
   // 탄 퍼짐: 반경(spread)의 약 90% 안에 들어가는 정규분포, 각도(rad) * 초점거리 = 픽셀
   const spread = spreadMrad() / 1000;

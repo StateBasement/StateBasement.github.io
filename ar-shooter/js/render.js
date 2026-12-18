@@ -49,7 +49,7 @@ export class Renderer {
     if (this.marks.length > 80) this.marks.shift();
   }
 
-  // o = { weapon, img, ads, aim, spreadPx, firing }
+  // o = { weapon, img, ads, spreadPx, firing }
   draw(now, targets, view, debug, o) {
     const c = this.ctx;
     c.clearRect(0, 0, this.W, this.H);
@@ -149,7 +149,7 @@ export class Renderer {
     }
   }
 
-  // 조준선: 조준 모드는 화면 중앙 레드닷 + 비네트, 견착은 손가락 위치에 퍼짐 원
+  // 조준선(항상 화면 중앙): 견착은 퍼짐 원 + 십자, 조준은 레드닷 + 비네트
   drawReticle(o) {
     const c = this.ctx, { W, H } = this;
     const r = Math.max(4, o.spreadPx);
@@ -165,15 +165,20 @@ export class Renderer {
       c.beginPath(); c.arc(cx, cy, 2.6, 0, Math.PI * 2); c.fill();
       c.globalAlpha = 1;
     }
-    if (o.ads < 0.5 && o.aim && o.firing) {
-      c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 1.5;
-      c.beginPath(); c.arc(o.aim.x, o.aim.y, r, 0, Math.PI * 2); c.stroke();
+    if (o.ads < 0.99) {
+      const x = W / 2, y = H / 2;
+      c.globalAlpha = 1 - o.ads;
+      c.strokeStyle = o.firing ? 'rgba(255,255,255,.9)' : 'rgba(255,255,255,.6)'; c.lineWidth = 1.5;
+      c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.stroke();
       c.beginPath();
-      c.moveTo(o.aim.x - r - 8, o.aim.y); c.lineTo(o.aim.x - r - 2, o.aim.y);
-      c.moveTo(o.aim.x + r + 2, o.aim.y); c.lineTo(o.aim.x + r + 8, o.aim.y);
-      c.moveTo(o.aim.x, o.aim.y - r - 8); c.lineTo(o.aim.x, o.aim.y - r - 2);
-      c.moveTo(o.aim.x, o.aim.y + r + 2); c.lineTo(o.aim.x, o.aim.y + r + 8);
+      c.moveTo(x - r - 10, y); c.lineTo(x - r - 2, y);
+      c.moveTo(x + r + 2, y); c.lineTo(x + r + 10, y);
+      c.moveTo(x, y - r - 10); c.lineTo(x, y - r - 2);
+      c.moveTo(x, y + r + 2); c.lineTo(x, y + r + 10);
       c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.9)';
+      c.fillRect(x - 1, y - 1, 2, 2);
+      c.globalAlpha = 1;
     }
   }
 
