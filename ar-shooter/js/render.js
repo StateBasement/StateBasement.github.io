@@ -1,12 +1,15 @@
-// ===== 앱단: 화면 그리기 (오버레이, 총, 이펙트) =====
+// ===== 앱단: 화면 그리기 (오버레이, 총, 조준선, 이펙트) =====
 const PART_KO = { head: '머리', torso: '몸통', arm: '팔', leg: '다리' };
+const lerp = (a, b, t) => a + (b - a) * t;
+const DEG = Math.PI / 180;
 
 export class Renderer {
   constructor(canvas) {
     this.cv = canvas;
     this.ctx = canvas.getContext('2d');
-    this.fx = [];
-    this.recoilAt = -1e9;
+    this.fx = [];     // 섬광, 궤적, 데미지 숫자
+    this.marks = [];  // 탄착 자국 (탄착군 확인용)
+    this.kickAt = -1e9;
     this.resize();
     addEventListener('resize', () => this.resize());
   }
@@ -18,33 +21,43 @@ export class Renderer {
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  // 총 위치/크기/각도 (화면 우하단)
-  gunPose(now) {
-    const k = Math.min(this.W, this.H) / 420;
-    const rec = Math.max(0, 1 - (now - this.recoilAt) / 120); // 반동 0~1
-    return { x: this.W * 0.8, y: this.H - 30 * k + rec * 22 * k, a: -0.38 - rec * 0.08, k };
+  // 총 자세 계산. ads: 0 = 견착, 1 = 조준
+  // 개머리판 끝(rear)을 화면 우하단 밖에 두고, 총구가 왼쪽 위를 향하도록 기울임
+  gunPose(w, ads, now) {
+    const { W, H } = this;
+    const rec = Math.max(0, 1 - (now - this.kickAt) / 110); // 반동 0~1
+    const L = w.len * W * lerp(1, 1.12, ads);
+    const th = (lerp(15, 6, ads) + rec * 2.5) * DEG;
+    const c = Math.cos(th), s = Math.sin(th);
+    const back = rec * L * 0.035;
+    const rx = W * lerp(1.06, 1.04, ads) + back * c;
+    const ry = H * lerp(1.02, 1.32, ads) + back * s;
+    return { x: rx - L * c, y: ry - L * s, th, L };
   }
 
-  muzzle(now) {
-    // 로컬 (0, -178) 을 회전/스케일/이동한 화면 좌표
-    const g = this.gunPose(now), ly = -178 * g.k;
-    return { x: g.x - Math.sin(g.a) * ly, y: g.y + Math.cos(g.a) * ly };
+  muzzle(w, ads, now) {
+    const p = this.gunPose(w, ads, now);
+    return { x: p.x, y: p.y };
   }
 
   addShot(now, from, to, result) {
-    this.recoilAt = now;
+    this.kickAt = now;
     this.fx.push({ type: 'tracer', from, to, t0: now });
     this.fx.push({ type: 'flash', p: from, t0: now });
-    if (result) this.fx.push({ type: 'hit', p: to, t0: now, ...result });
-    else this.fx.push({ type: 'miss', p: to, t0: now });
+    this.fx.push(result ? { type: 'hit', p: to, t0: now, ...result } : { type: 'miss', p: to, t0: now });
+    this.marks.push({ p: to, t0: now, hit: !!result, head: result?.part === 'head' });
+    if (this.marks.length > 80) this.marks.shift();
   }
 
-  draw(now, targets, view, debug) {
+  // o = { weapon, img, ads, aim, spreadPx, firing }
+  draw(now, targets, view, debug, o) {
     const c = this.ctx;
     c.clearRect(0, 0, this.W, this.H);
     for (const t of targets) this.drawTarget(t, view, debug);
+    this.drawMarks(now);
     this.drawFx(now);
-    this.drawGun(now);
+    this.drawReticle(o);
+    this.drawGun(now, o);
   }
 
   drawTarget(t, view, debug) {
@@ -76,7 +89,7 @@ export class Renderer {
     // HP바 + 거리
     const top = z.head ? { x: z.head.c.x, y: z.head.c.y - z.head.r * 1.6 } : z.center;
     const p = S(top), w = 90;
-    p.y = Math.max(70, p.y); // 상단 HUD에 가리지 않게
+    p.y = Math.max(78, p.y); // 상단 HUD에 가리지 않게
     const frac = Math.max(0, t.hp) / 100;
     c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(p.x - w / 2, p.y - 8, w, 10);
     c.fillStyle = frac > 0.5 ? '#3ddc84' : frac > 0.25 ? '#ffb020' : '#ff3b30';
@@ -86,26 +99,37 @@ export class Renderer {
     c.fillText(t.dead ? 'ELIMINATED' : `${t.dist ? t.dist.toFixed(1) : '?'} m`, p.x, p.y - 14);
   }
 
+  // 탄착 자국: 2.5초 동안 남아서 탄착군이 얼마나 모였는지 보여줌
+  drawMarks(now) {
+    const c = this.ctx;
+    this.marks = this.marks.filter(m => now - m.t0 < 2500);
+    for (const m of this.marks) {
+      const a = 1 - (now - m.t0) / 2500;
+      c.beginPath(); c.arc(m.p.x, m.p.y, 3.5, 0, Math.PI * 2);
+      if (m.hit) { c.fillStyle = m.head ? `rgba(255,40,70,${a})` : `rgba(255,200,40,${a})`; c.fill(); }
+      else { c.fillStyle = `rgba(0,0,0,${a * 0.6})`; c.fill(); c.strokeStyle = `rgba(255,255,255,${a})`; c.lineWidth = 1.2; c.stroke(); }
+    }
+  }
+
   drawFx(now) {
     const c = this.ctx;
-    this.fx = this.fx.filter(f => now - f.t0 < (f.type === 'hit' ? 900 : 250));
+    this.fx = this.fx.filter(f => now - f.t0 < (f.type === 'hit' ? 900 : f.type === 'flash' ? 70 : 160));
     for (const f of this.fx) {
-      const e = (now - f.t0);
+      const e = now - f.t0;
       if (f.type === 'tracer') {
-        const a = 1 - e / 250;
-        c.strokeStyle = `rgba(120,230,255,${a})`; c.lineWidth = 3; c.lineCap = 'round';
+        const a = 1 - e / 160;
+        c.strokeStyle = `rgba(255,220,140,${a})`; c.lineWidth = 2; c.lineCap = 'round';
         c.beginPath(); c.moveTo(f.from.x, f.from.y); c.lineTo(f.to.x, f.to.y); c.stroke();
       } else if (f.type === 'flash') {
-        const r = 26 * (1 - e / 250);
-        const g = c.createRadialGradient(f.p.x, f.p.y, 0, f.p.x, f.p.y, r + 1);
-        g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(1, 'rgba(90,210,255,0)');
-        c.fillStyle = g; c.beginPath(); c.arc(f.p.x, f.p.y, r + 1, 0, Math.PI * 2); c.fill();
+        const r = 34 * (1 - e / 70) + 8;
+        const g = c.createRadialGradient(f.p.x, f.p.y, 0, f.p.x, f.p.y, r);
+        g.addColorStop(0, 'rgba(255,255,230,1)'); g.addColorStop(0.35, 'rgba(255,190,60,.85)'); g.addColorStop(1, 'rgba(255,120,0,0)');
+        c.fillStyle = g; c.beginPath(); c.arc(f.p.x, f.p.y, r, 0, Math.PI * 2); c.fill();
       } else if (f.type === 'miss') {
-        c.strokeStyle = `rgba(255,255,255,${1 - e / 250})`; c.lineWidth = 2;
-        c.beginPath(); c.arc(f.p.x, f.p.y, 6 + e / 20, 0, Math.PI * 2); c.stroke();
+        c.strokeStyle = `rgba(255,255,255,${1 - e / 160})`; c.lineWidth = 1.5;
+        c.beginPath(); c.arc(f.p.x, f.p.y, 5 + e / 25, 0, Math.PI * 2); c.stroke();
       } else if (f.type === 'hit') {
         const a = 1 - e / 900, head = f.part === 'head';
-        // 히트마커 X
         const s = 10;
         c.strokeStyle = head ? `rgba(255,60,80,${a})` : `rgba(255,255,255,${a})`; c.lineWidth = 3;
         c.beginPath();
@@ -114,7 +138,6 @@ export class Renderer {
         c.moveTo(f.p.x - s, f.p.y + s); c.lineTo(f.p.x - 4, f.p.y + 4);
         c.moveTo(f.p.x + s, f.p.y + s); c.lineTo(f.p.x + 4, f.p.y + 4);
         c.stroke();
-        // 떠오르는 데미지 숫자
         c.textAlign = 'center';
         c.font = `800 ${head ? 30 : 22}px system-ui, sans-serif`;
         c.fillStyle = head ? `rgba(255,70,90,${a})` : `rgba(255,230,90,${a})`;
@@ -126,30 +149,45 @@ export class Renderer {
     }
   }
 
-  drawGun(now) {
-    const c = this.ctx, g = this.gunPose(now), k = g.k;
+  // 조준선: 조준 모드는 화면 중앙 레드닷 + 비네트, 견착은 손가락 위치에 퍼짐 원
+  drawReticle(o) {
+    const c = this.ctx, { W, H } = this;
+    const r = Math.max(4, o.spreadPx);
+    if (o.ads > 0.01) {
+      const cx = W / 2, cy = H / 2;
+      const g = c.createRadialGradient(cx, cy, H * 0.32, cx, cy, Math.max(W, H) * 0.62);
+      g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${0.7 * o.ads})`);
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+      c.globalAlpha = o.ads;
+      c.strokeStyle = 'rgba(255,60,60,.55)'; c.lineWidth = 1.5;
+      c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke();
+      c.fillStyle = '#ff2a2a';
+      c.beginPath(); c.arc(cx, cy, 2.6, 0, Math.PI * 2); c.fill();
+      c.globalAlpha = 1;
+    }
+    if (o.ads < 0.5 && o.aim && o.firing) {
+      c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 1.5;
+      c.beginPath(); c.arc(o.aim.x, o.aim.y, r, 0, Math.PI * 2); c.stroke();
+      c.beginPath();
+      c.moveTo(o.aim.x - r - 8, o.aim.y); c.lineTo(o.aim.x - r - 2, o.aim.y);
+      c.moveTo(o.aim.x + r + 2, o.aim.y); c.lineTo(o.aim.x + r + 8, o.aim.y);
+      c.moveTo(o.aim.x, o.aim.y - r - 8); c.lineTo(o.aim.x, o.aim.y - r - 2);
+      c.moveTo(o.aim.x, o.aim.y + r + 2); c.lineTo(o.aim.x, o.aim.y + r + 8);
+      c.stroke();
+    }
+  }
+
+  // 총 이미지: 총구를 원점에 두고, 좌우 반전 후 기울여서 그림
+  drawGun(now, o) {
+    const { weapon: w, img } = o;
+    if (!img) return;
+    const c = this.ctx, p = this.gunPose(w, o.ads, now);
+    const sc = p.L / w.mx;
     c.save();
-    c.translate(g.x, g.y); c.rotate(g.a); c.scale(k, k);
-    const rr = (x, y, w, h, r, fill) => {
-      c.fillStyle = fill; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill();
-    };
-    // 손잡이
-    rr(-22, 40, 44, 110, 14, '#2a2f3a');
-    // 몸체
-    const body = c.createLinearGradient(-40, 0, 40, 0);
-    body.addColorStop(0, '#d8f4ff'); body.addColorStop(0.5, '#7fd6ff'); body.addColorStop(1, '#2a8fd6');
-    rr(-34, -70, 68, 130, 18, body);
-    // 물탱크
-    const tank = c.createLinearGradient(-60, 0, -30, 0);
-    tank.addColorStop(0, '#00e0ff'); tank.addColorStop(1, '#0077c8');
-    rr(-62, -50, 30, 90, 12, tank);
-    c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(-56, -40, 6, 70);
-    // 총열
-    rr(-12, -170, 24, 110, 8, '#c9d3df');
-    rr(-16, -178, 32, 18, 6, '#1d222b');
-    // 디테일 라인
-    c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = 3;
-    c.beginPath(); c.moveTo(-34, -20); c.lineTo(34, -20); c.stroke();
+    c.translate(p.x, p.y);
+    c.rotate(p.th);
+    c.scale(-sc, sc);
+    c.drawImage(img, -w.mx, -w.my);
     c.restore();
   }
 }

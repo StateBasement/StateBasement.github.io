@@ -19,9 +19,9 @@ export async function startCamera(video) {
   return stream;
 }
 
-// CSS object-fit: cover 와 똑같은 좌표 변환 (영상 픽셀 <-> 화면 픽셀)
-export function coverTransform(vw, vh, sw, sh) {
-  const s = Math.max(sw / vw, sh / vh);
+// CSS object-fit: cover + 화면 중심 기준 확대(zoom) 와 똑같은 좌표 변환 (영상 픽셀 <-> 화면 픽셀)
+export function coverTransform(vw, vh, sw, sh, zoom = 1) {
+  const s = Math.max(sw / vw, sh / vh) * zoom;
   const ox = (sw - vw * s) / 2;
   const oy = (sh - vh * s) / 2;
   return {

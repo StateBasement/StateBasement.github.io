@@ -2,8 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>AR Shooter 프로토타입</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="screen-orientation" content="landscape">
+<title>AR Shooter</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -12,17 +13,25 @@
 
   <section id="start">
     <h1>AR SHOOTER</h1>
-    <p>카메라로 사람을 비추고 화면을 터치해서 쏘세요.<br>머리 · 몸통 · 팔 · 다리마다 데미지가 다르고, 멀수록 위력이 줄어요.</p>
+    <p>카메라로 사람을 비추고 화면을 누르면 사격, 누르고 있으면 연사.<br>
+       <b>견착</b>은 누른 곳으로 쏘고, <b>조준</b>은 화면 중앙 레드닷으로 쏘며 탄이 훨씬 모여요.</p>
     <button id="startBtn">시작</button>
     <p id="status"></p>
+    <small class="ver"></small>
   </section>
 
   <div id="hud" hidden>
     <div id="kills-box">KILL <b id="kills">0</b></div>
-    <div id="log">화면을 터치해서 사격</div>
-    <div id="diag"></div>
+    <div id="log">화면을 눌러서 사격</div>
+    <span id="mode">견착 사격</span>
+    <button id="wpnBtn" aria-label="무기 선택"><img id="wpnImg" alt=""><span id="wpnName"></span></button>
     <button id="setBtn" aria-label="설정">⚙</button>
+    <div id="diag"></div>
   </div>
+
+  <button id="adsBtn" hidden>조준</button>
+
+  <section id="picker" hidden></section>
 
   <section id="settings" hidden>
     <label><input type="checkbox" id="debug"> 판정 영역 표시</label>
@@ -33,12 +42,15 @@
     </div>
     <p id="calMsg"></p>
     <button id="resetBtn">라운드 리셋</button>
+    <small class="ver"></small>
   </section>
 
   <section id="victory" hidden>
     <h2>VICTORY</h2>
     <button id="againBtn">다시 하기</button>
   </section>
+
+  <div id="rotate">가로로 돌려주세요</div>
 
   <script type="module" src="js/main.js"></script>
 </body>
