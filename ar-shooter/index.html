@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>AR Shooter 프로토타입</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <video id="cam" playsinline muted></video>
+  <canvas id="fx"></canvas>
+
+  <section id="start">
+    <h1>AR SHOOTER</h1>
+    <p>카메라로 사람을 비추고 화면을 터치해서 쏘세요.<br>머리 · 몸통 · 팔 · 다리마다 데미지가 다르고, 멀수록 위력이 줄어요.</p>
+    <button id="startBtn">시작</button>
+    <p id="status"></p>
+  </section>
+
+  <div id="hud" hidden>
+    <div id="kills-box">KILL <b id="kills">0</b></div>
+    <div id="log">화면을 터치해서 사격</div>
+    <button id="setBtn" aria-label="설정">⚙</button>
+  </div>
+
+  <section id="settings" hidden>
+    <label><input type="checkbox" id="debug"> 판정 영역 표시</label>
+    <div class="row">
+      <input id="calDist" type="number" inputmode="decimal" step="0.1" value="2" aria-label="실제 거리">
+      <span>m 거리에 서 있을 때</span>
+      <button id="calBtn">거리 보정</button>
+    </div>
+    <p id="calMsg"></p>
+    <button id="resetBtn">라운드 리셋</button>
+  </section>
+
+  <section id="victory" hidden>
+    <h2>VICTORY</h2>
+    <button id="againBtn">다시 하기</button>
+  </section>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

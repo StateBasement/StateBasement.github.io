@@ -1,0 +1,35 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: #000; color: #fff; overflow: hidden;
+  font: 16px/1.5 system-ui, -apple-system, sans-serif; touch-action: none; user-select: none; }
+
+#cam, #fx { position: fixed; inset: 0; width: 100%; height: 100%; }
+#cam { object-fit: cover; }
+
+section { position: fixed; z-index: 10; }
+button { font: 600 16px system-ui, sans-serif; min-height: 44px; padding: 0 20px;
+  border: 0; border-radius: 10px; background: #00b4ff; color: #001a26; }
+button:disabled { opacity: .5; }
+
+#start { inset: 0; display: grid; place-content: center; text-align: center; gap: 12px; padding: 24px;
+  background: radial-gradient(circle at 50% 40%, #0a3a5c, #000 70%); }
+#start h1 { margin: 0; font-size: 44px; letter-spacing: 2px; color: #7fe0ff; }
+#start p { margin: 0; color: #c9e9f7; max-width: 32em; }
+#status { min-height: 1.5em; font-size: 14px; }
+
+#hud { position: fixed; z-index: 5; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px; background: linear-gradient(#0009, #0000); pointer-events: none; }
+#hud button { pointer-events: auto; background: #0008; color: #fff; padding: 0 14px; font-size: 20px; }
+#kills-box { font-weight: 700; }
+#kills { color: #ff4d6a; font-size: 20px; }
+#log { flex: 1; font-size: 13px; opacity: .9; }
+
+#settings { top: 60px; right: 12px; width: min(340px, 92vw); padding: 14px; border-radius: 12px;
+  background: #0b1a24ee; display: grid; gap: 10px; font-size: 14px; }
+#settings .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#calDist { width: 70px; font-size: 16px; min-height: 40px; border-radius: 8px; border: 0; padding: 0 8px; }
+#calMsg { margin: 0; min-height: 1.2em; color: #7fe0ff; }
+
+#victory { inset: 0; display: grid; place-content: center; text-align: center; gap: 20px; background: #001f3bcc; }
+#victory h2 { margin: 0; font-size: 72px; font-style: italic; font-weight: 900; color: #fff;
+  text-shadow: 0 0 24px #1e90ff, 4px 4px 0 #0050a0; }
